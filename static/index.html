@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Chart</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <div class="group" id="tickers" role="group" aria-label="Symbol"></div>
+  <form id="add-ticker"><input id="ticker-input" placeholder="Add symbol" maxlength="10" aria-label="Add symbol" autocomplete="off" spellcheck="false"></form>
+  <div class="group seg" id="intervals" role="group" aria-label="Interval">
+    <button data-iv="1m">1m</button><button data-iv="5m">5m</button><button data-iv="15m">15m</button><button data-iv="1h">1h</button><button data-iv="1d">1D</button>
+  </div>
+  <div class="group seg" id="styles" role="group" aria-label="Chart style">
+    <button data-style="candles">Candles</button><button data-style="line">Line</button>
+  </div>
+  <div class="group seg" id="modes" role="group" aria-label="What dragging does">
+    <button data-mode="pan" title="Drag to scroll through time (V)">Scroll</button><button data-mode="measure" title="Drag to measure (M). Or hold Shift and drag.">Measure</button>
+  </div>
+  <label class="check"><input type="checkbox" id="extended" checked> Extended</label>
+  <form id="goto" class="group">
+    <button type="button" id="prev-day" title="Previous trading day" aria-label="Previous trading day">‹</button>
+    <input type="date" id="goto-date" aria-label="Date">
+    <input type="time" id="goto-time" aria-label="Time, Eastern">
+    <button>Go</button>
+    <button type="button" id="next-day" title="Next trading day" aria-label="Next trading day">›</button>
+  </form>
+  <button id="source-btn" class="source"></button>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="banner" id="banner" hidden></div>
+    <div class="chart-wrap" id="wrap">
+      <div id="chart"></div>
+      <div class="legend" id="legend"></div>
+      <div class="overlay" id="overlay" aria-hidden="true">
+        <div id="news-line" hidden><span></span></div>
+        <div id="m-box" hidden></div>
+        <svg id="m-svg" hidden><line id="m-line"/><circle id="m-a" r="4"/><circle id="m-b" r="4"/></svg>
+        <div id="m-tip" hidden></div>
+      </div>
+      <div class="watermark" id="watermark" hidden>Simulated prices, not real</div>
+      <div class="empty" id="empty" hidden></div>
+    </div>
+    <div class="timeline">
+      <canvas id="timeline" tabindex="0" aria-label="Full history. Click or drag to jump to a date. Dots are headlines."></canvas>
+      <div id="timeline-tip" hidden></div>
+    </div>
+  </section>
+
+  <aside class="news">
+    <div class="news-head">
+      <h1>Headlines</h1>
+      <button id="add-news">Add headline</button>
+    </div>
+    <div class="news-filter">
+      <input type="search" id="search" placeholder="Search headlines" aria-label="Search headlines">
+      <label class="check"><input type="checkbox" id="only-ticker"> This symbol only</label>
+    </div>
+    <ol id="news-list"></ol>
+    <div class="news-foot">
+      <button id="export">Export list</button>
+      <button id="import">Import list</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+  </aside>
+</main>
+
+<dialog id="news-dialog">
+  <form method="dialog" id="news-form">
+    <h2 id="news-form-title">Add headline</h2>
+    <label>Headline<input name="title" required maxlength="200"></label>
+    <label>Symbols, separated by commas<input name="tickers" required></label>
+    <div class="row">
+      <label>Date<input type="date" name="date" required></label>
+      <label>Time (Eastern)<input type="time" name="time"></label>
+    </div>
+    <label>Source link<input type="url" name="url" placeholder="Optional"></label>
+    <div class="actions">
+      <button type="button" id="delete-news" class="danger">Delete</button>
+      <span></span>
+      <button type="button" data-close>Cancel</button>
+      <button value="save" class="primary">Save headline</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="key-dialog">
+  <form id="key-form">
+    <h2>Price data</h2>
+    <p id="key-status"></p>
+    <p>For 1-minute prices older than 30 days, create a free account at alpaca.markets, generate paper-trading API keys, and paste them here. They are saved in keys.json on this computer.</p>
+    <label>API key ID<input name="id" autocomplete="off" spellcheck="false"></label>
+    <label>Secret key<input name="secret" type="password" autocomplete="off"></label>
+    <p class="error" id="key-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="simulate">Use simulated prices</button>
+      <span></span>
+      <button type="button" data-close>Close</button>
+      <button class="primary" id="key-save">Save key</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="vendor/lightweight-charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
